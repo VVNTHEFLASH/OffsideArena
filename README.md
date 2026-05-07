@@ -1,87 +1,105 @@
-# Welcome to React Router!
+# Mall of America Interactive Sales Deck
 
-A modern, production-ready template for building full-stack React applications using React Router.
+A cinematic, browser-based sales deck for Mall of America leasing, sponsorship,
+and event partnership conversations. The first viewport is a video-first intro
+with poster fallback, reduced-motion support, animated proof points, and primary
+sales CTAs.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+## Stack
 
-## Features
+- React 19
+- React Router 7
+- TypeScript
+- Tailwind CSS 4 via Vite
+- CSS-first animation for performance
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
-
-## Getting Started
-
-### Installation
-
-Install the dependencies:
+## Local Development
 
 ```bash
 npm install
-```
-
-### Development
-
-Start the development server with HMR:
-
-```bash
 npm run dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+The app runs at `http://localhost:5173`.
 
-## Building for Production
-
-Create a production build:
+## Production Build
 
 ```bash
+npm run typecheck
 npm run build
+npm run start
 ```
 
-## Deployment
+## Render Deployment
 
-### Docker Deployment
+Deploy this as a Render **Web Service** because React Router SSR is enabled.
 
-To build and run using Docker:
+- Build command: `npm ci && npm run build`
+- Start command: `npm run start`
+- Runtime: Node
+- Optional environment variable: `NODE_VERSION=22`
 
-```bash
-docker build -t my-app .
+To send brochure emails from the map enquiry form, configure:
 
-# Run the container
-docker run -p 3000:3000 my-app
-```
+- `RESEND_API_KEY`: Resend API key.
+- `BROCHURE_FROM_EMAIL`: verified sender, for example
+  `MOA Deck <leasing@yourdomain.com>`.
+- `BROCHURE_NOTIFY_TO`: optional internal leasing inbox copied on requests.
+- `APP_BASE_URL`: deployed URL used in brochure email links.
 
-The containerized application can be deployed to any platform that supports Docker, including:
+Without email env vars, the form runs in demo mode and confirms that the request
+was captured without sending an outbound email.
 
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
+## Phase 1 Features
 
-### DIY Deployment
+- Reusable `CinematicIntro` component.
+- Full-viewport autoplay muted video with `playsInline`.
+- AI-generated poster fallback stored in `public/media/moa-cinematic-poster.jpg`.
+- Reduced-motion static cinematic mode.
+- Fast animated proof points:
+  - 32M+ annual visits
+  - Nearly 500 stores
+  - 400+ annual events
+  - 7-acre indoor theme park
+  - Minutes from MSP Airport
+- CTA paths for leasing, sponsorship, and event booking.
+- Replay intro and presenter mode controls.
+- Interactive Mall Map module with four floor selectors, representative tenant
+  details, grayed lease-available suites, and final-floor turf / indoor garden
+  concepts.
+- Available/concept blocks collect the visitor's email and can send a selected
+  block brochure when email env vars are configured.
+- Working Events + Partnerships expandable module.
 
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
+## Media + Sources
 
-Make sure to deploy the output of `npm run build`
+The intro video is ambient stock mall footage from Pexels and is not official
+Mall of America footage:
 
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
+- Pexels video: https://www.pexels.com/video/people-walking-inside-a-shopping-mall-4750076/
 
-## Styling
+The poster image was generated with AI as fallback concept art inspired by
+large-scale retail destinations. It does not contain official Mall of America
+marks or copyrighted store branding.
 
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
+Primary public content references:
 
----
+- Mall of America press kit: https://mallofamerica.com/presskit
+- Mall of America media resources: https://mallofamerica.com/media
+- Mall of America leasing: https://mallofamerica.com/leasing
+- Mall of America partnership opportunities: https://www.mallofamerica.com/partnership-opportunities
+- Mall of America events: https://www.mallofamerica.com/events
+- Mall of America transportation: https://www.mallofamerica.com/plan-your-trip/transportation
 
-Built with ❤️ using React Router.
+## AI Usage
+
+AI was used to create the cinematic poster fallback and to accelerate the
+sales-deck interaction/content structure. Public Mall of America sources remain
+the basis for the property narrative and proof points.
+
+## Data Notes
+
+The mall map is a sales-deck visualization, not an official architectural floor
+plan. Public MOA sources support the headline leasing claims; modeled suite
+sizes, availability areas, and the final-floor turf / botanical garden concepts
+are illustrative planning data for the interactive prototype.
