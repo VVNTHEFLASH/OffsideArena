@@ -1,17 +1,26 @@
 import { useRef, useState } from "react";
+import { useLoaderData } from "react-router";
 
 import type { Route } from "./+types/home";
 import { CinematicIntro } from "~/components/CinematicIntro";
 import { MallMap } from "~/components/MallMap";
+import { TurfBooking } from "~/components/TurfBooking";
 import {
   canRequestBrochure,
   deckSections,
   getMallUnitById,
   partnerPaths,
+  type RouteActionResponse,
   sourceLinks,
-  type BrochureRequestResponse,
 } from "~/data/moaDeck";
 import { sendBrochureEmail } from "~/services/brochure.server";
+import {
+  createTurfBooking,
+  getTurfBookingSnapshot,
+  getTurfSlot,
+  isDateInTurfWindow,
+  isTurfSlotBooked,
+} from "~/services/turfBooking.server";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -26,14 +35,92 @@ export function meta({}: Route.MetaArgs) {
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export async function loader() {
+  return {
+    turfBooking: getTurfBookingSnapshot(),
+  };
+}
+
 export async function action({
   request,
-}: Route.ActionArgs): Promise<BrochureRequestResponse> {
+}: Route.ActionArgs): Promise<RouteActionResponse> {
   const formData = await request.formData();
   const intent = String(formData.get("intent") ?? "");
 
+  if (intent === "turf-booking") {
+    const date = String(formData.get("date") ?? "");
+    const slotId = String(formData.get("slotId") ?? "");
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+    const organization =
+      String(formData.get("organization") ?? "").trim() || "Independent booking";
+    const snapshot = getTurfBookingSnapshot();
+
+    if (!name) {
+      return {
+        intent: "turf-booking",
+        ok: false,
+        message: "Enter your name to book the turf.",
+        snapshot,
+      };
+    }
+
+    if (!emailPattern.test(email)) {
+      return {
+        intent: "turf-booking",
+        ok: false,
+        message: "Enter a valid email address for the turf booking.",
+        snapshot,
+      };
+    }
+
+    if (!isDateInTurfWindow(date)) {
+      return {
+        intent: "turf-booking",
+        ok: false,
+        message: "Choose a date within the next two weeks.",
+        snapshot,
+      };
+    }
+
+    if (!getTurfSlot(slotId)) {
+      return {
+        intent: "turf-booking",
+        ok: false,
+        message: "Choose a valid turf time slot.",
+        snapshot,
+      };
+    }
+
+    if (isTurfSlotBooked(date, slotId)) {
+      return {
+        intent: "turf-booking",
+        ok: false,
+        message: "That turf slot is already booked. Pick another time.",
+        snapshot,
+      };
+    }
+
+    const booking = createTurfBooking({
+      date,
+      slotId,
+      name,
+      email,
+      organization,
+    });
+
+    return {
+      intent: "turf-booking",
+      ok: true,
+      message: "Turf slot booked. Your reservation now appears in booked slots.",
+      booking,
+      snapshot: getTurfBookingSnapshot(),
+    };
+  }
+
   if (intent !== "brochure-request") {
     return {
+      intent: "brochure-request",
       ok: false,
       message: "This request could not be handled.",
     };
@@ -45,6 +132,7 @@ export async function action({
 
   if (!emailPattern.test(email)) {
     return {
+      intent: "brochure-request",
       ok: false,
       message: "Enter a valid business email address.",
     };
@@ -52,6 +140,7 @@ export async function action({
 
   if (!unit || !canRequestBrochure(unit)) {
     return {
+      intent: "brochure-request",
       ok: false,
       message: "Select an available block or concept space before requesting brochures.",
     };
@@ -63,6 +152,7 @@ export async function action({
     const result = await sendBrochureEmail({ email, unit, deckUrl });
 
     return {
+      intent: "brochure-request",
       ok: true,
       mode: result.mode,
       message:
@@ -74,6 +164,7 @@ export async function action({
     console.error(error);
 
     return {
+      intent: "brochure-request",
       ok: false,
       message:
         "We could not send the brochure email right now. Please try again or contact leasing directly.",
@@ -84,6 +175,7 @@ export async function action({
 const navItems = [
   { label: "Why MOA", href: "#why" },
   { label: "Map", href: "#map" },
+  { label: "Turf", href: "#turf-booking" },
   { label: "Leasing", href: "#leasing" },
   { label: "Luxury", href: "#luxury" },
   { label: "Dining", href: "#dining" },
@@ -100,6 +192,7 @@ const activationFormats = [
 ];
 
 export default function Home() {
+  const { turfBooking } = useLoaderData<typeof loader>();
   const deckRef = useRef<HTMLElement | null>(null);
   const [replaySignal, setReplaySignal] = useState(0);
   const [presenterMode, setPresenterMode] = useState(false);
@@ -166,6 +259,8 @@ export default function Home() {
         </section>
 
         <MallMap />
+
+        <TurfBooking snapshot={turfBooking} />
 
         {deckSections.map((section) => (
           <section

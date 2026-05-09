@@ -59,14 +59,56 @@ export type MallFloor = {
 
 export type BrochureRequestResponse =
   | {
+      intent: "brochure-request";
       ok: true;
       mode: "sent" | "demo";
       message: string;
     }
   | {
+      intent: "brochure-request";
       ok: false;
       message: string;
     };
+
+export type TurfSlot = {
+  id: string;
+  label: string;
+  period: string;
+};
+
+export type TurfBooking = {
+  id: string;
+  date: string;
+  slotId: string;
+  slotLabel: string;
+  name: string;
+  email: string;
+  organization: string;
+  createdAt: string;
+};
+
+export type TurfBookingSnapshot = {
+  dates: string[];
+  slots: TurfSlot[];
+  bookings: TurfBooking[];
+};
+
+export type TurfBookingResponse =
+  | {
+      intent: "turf-booking";
+      ok: true;
+      message: string;
+      booking: TurfBooking;
+      snapshot: TurfBookingSnapshot;
+    }
+  | {
+      intent: "turf-booking";
+      ok: false;
+      message: string;
+      snapshot: TurfBookingSnapshot;
+    };
+
+export type RouteActionResponse = BrochureRequestResponse | TurfBookingResponse;
 
 export const introMedia = {
   poster: "/media/moa-cinematic-poster.jpg",

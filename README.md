@@ -69,6 +69,9 @@ was captured without sending an outbound email.
   concepts.
 - Available/concept blocks collect the visitor's email and can send a selected
   block brochure when email env vars are configured.
+- Final-floor Turf Booking module shows a rolling two-week schedule, initially
+  displays the first 7 days, slides forward/back one day with `>>` / `<<`, shows
+  existing booked slots, and lets visitors reserve available two-hour slots.
 - Working Events + Partnerships expandable module.
 
 ## Media + Sources
@@ -103,3 +106,8 @@ The mall map is a sales-deck visualization, not an official architectural floor
 plan. Public MOA sources support the headline leasing claims; modeled suite
 sizes, availability areas, and the final-floor turf / botanical garden concepts
 are illustrative planning data for the interactive prototype.
+
+Turf bookings are stored in server memory for the prototype. They work during a
+running local or Render Web Service process, but a production version should move
+the booking store to a database such as Postgres, Supabase, Neon, or Render
+Postgres.
