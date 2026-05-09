@@ -38,6 +38,7 @@ Deploy this as a Render **Web Service** because React Router SSR is enabled.
 - Start command: `npm run start`
 - Runtime: Node
 - Optional environment variable: `NODE_VERSION=22`
+- A `render.yaml` blueprint is included for a Node Web Service deploy.
 
 To send brochure emails from the map enquiry form, configure:
 
